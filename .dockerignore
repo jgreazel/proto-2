@@ -1,0 +1,11 @@
+# Never send secrets or local build output into the Docker build context
+.env
+.env.*
+!.env.example
+CLAUDE.local.md
+.claude/
+.git/
+.next/
+node_modules/
+*.sqlite
+tsconfig.tsbuildinfo

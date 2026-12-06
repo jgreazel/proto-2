@@ -49,3 +49,7 @@ yarn-error.log*
 # playwright
 /test-results/
 /playwright-report/
+
+# private business context (kept in a private notes repo)
+.claude/context/
+CLAUDE.local.md
