@@ -56,8 +56,6 @@ When creating, editing, or reviewing any Claude customization file (`CLAUDE.md`,
 
 ---
 
-## Always-Applied Project Context
+## Private Project Context
 
-@.claude/context/council-of-advisors.md
-@.claude/context/poolsaas-strategy.md
-@.claude/context/poolsaas-pipeline.md
+Business strategy and pipeline notes are kept out of this public repo. If present, `CLAUDE.local.md` (gitignored) imports them.
