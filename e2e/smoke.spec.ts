@@ -3,7 +3,13 @@ import { expect, test } from "./fixtures";
 // Smoke: runs against every Vercel deploy (preview + prod).
 
 test("landing page is public and links sign-in to /app", async ({ page }) => {
-  const res = await page.goto("/");
+  let res = await page.goto("/");
+  // Dev Clerk (preview deploys) answers a browser's first visit with a 401 interstitial
+  // that sets the dev-browser cookie and reloads itself. Judge the page after that.
+  if (res?.headers()["x-clerk-auth-status"] === "interstitial") {
+    await page.waitForLoadState("networkidle");
+    res = await page.reload();
+  }
   expect(res?.status()).toBeLessThan(400);
   await expect(page.getByRole("link", { name: /sign in/i }).first()).toHaveAttribute(
     "href",
