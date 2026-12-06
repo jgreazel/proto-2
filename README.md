@@ -4,7 +4,7 @@
 
 Guard Shack runs in production at a municipal pool in Iowa, where it replaced paper sign-in logs, hand-counted concession sheets, and paper timecards with a single audit trail the city office can report on at month end.
 
-> Built and maintained by [Jonathan Greazel](https://www.linkedin.com/in/REPLACE_WITH_SLUG/).
+> Built and maintained by [Jonathan Greazel](https://github.com/jgreazel).
 
 ---
 
@@ -73,11 +73,13 @@ cp .env.example .env.development   # used by the db:* scripts
 
 ### 3. Create the database schema
 
+For a **new, empty database**, push the Prisma schema directly:
+
 ```bash
-npm run db:migrate:dev    # applies prisma/migrations
-# or, for a throwaway database:
-npm run db:push
+npx prisma db push        # reads DATABASE_URL from .env
 ```
+
+The files in `prisma/migrations` upgrade databases that predate multi-tenancy. They assume the original tables already exist, so don't run `migrate deploy` against an empty database.
 
 ### 4. Run it
 
@@ -95,7 +97,7 @@ Sign up through Clerk, then create your organization (your pool) on first login.
 
 1. Import the repo in Vercel.
 2. Add every variable from the table above under **Project → Settings → Environment Variables**.
-3. Run `npm run db:migrate:prod` once against your production database (it reads `.env.production`).
+3. From your machine, create the schema in the production database once: `DATABASE_URL="<production url>" npx prisma db push`.
 4. Add your production domain to the Clerk application's allowed origins.
 
 ### Docker / any Node host
@@ -104,6 +106,7 @@ Guard Shack is a standard Next.js app, so any Node 24 host works:
 
 ```dockerfile
 FROM node:24-alpine
+RUN apk add --no-cache openssl   # required by the Prisma engine
 WORKDIR /app
 COPY package*.json ./
 COPY prisma ./prisma
@@ -114,7 +117,7 @@ EXPOSE 3000
 CMD ["npm", "start"]
 ```
 
-Pass the environment variables at runtime (`docker run --env-file .env -p 3000:3000 guard-shack`) and run `npx prisma migrate deploy` against the database before first start.
+The repo's `.dockerignore` keeps `.env*` files out of the build context, so secrets never end up in an image layer. Pass them at runtime instead (`docker run --env-file .env -p 3000:3000 guard-shack`), and run `npx prisma db push` against an empty database before the first start.
 
 ---
 
